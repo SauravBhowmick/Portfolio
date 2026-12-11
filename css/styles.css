@@ -1319,6 +1319,14 @@ html.bot-check body {
     color: #74808a
 }
 
+#bot-gate .bot-gate-confirm {
+    display: none
+}
+
+#bot-gate form.is-ready .bot-gate-confirm {
+    display: block
+}
+
 #bot-gate label {
     display: block;
     margin: 0 0 18px;

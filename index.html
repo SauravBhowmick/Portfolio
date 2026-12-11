@@ -4,7 +4,27 @@
 <head>
     <script>
         try {
-            if (localStorage.getItem("portfolio-human") !== "1") {
+            var allowed = {
+                "experience.html": 1,
+                "education.html": 1,
+                "publications.html": 1,
+                "projects.html": 1,
+                "skills.html": 1,
+                "awards.html": 1,
+                "volunteer.html": 1,
+                "blog.html": 1,
+                "contact.html": 1
+            };
+            var next = new URLSearchParams(location.search).get("next") || "";
+            var hashAt = next.indexOf("#");
+            var file = hashAt === -1 ? next : next.slice(0, hashAt);
+            var fragment = hashAt === -1 ? "" : next.slice(hashAt + 1);
+            var fileAllowed = Object.prototype.hasOwnProperty.call(allowed, file) && allowed[file] === 1;
+            var fragmentOk = file === "blog.html" && /^[A-Za-z0-9_-]+$/.test(fragment);
+            window.portfolioNext = fileAllowed ? file + (fragmentOk ? "#" + fragment : "") : "";
+            if (sessionStorage.getItem("portfolio-human") === "1") {
+                if (window.portfolioNext) location.replace(window.portfolioNext);
+            } else {
                 document.documentElement.classList.add("bot-check");
             }
         } catch (e) {}
@@ -25,12 +45,14 @@
     <div id="bot-gate" role="dialog" aria-modal="true" aria-labelledby="bot-gate-title">
         <form id="bot-gate-form">
             <h2 id="bot-gate-title">Before you continue</h2>
-            <p>Confirm you are not a bot.</p>
-            <label for="bot-gate-check">
-                <input type="checkbox" id="bot-gate-check" required>
-                I am not a bot
-            </label>
-            <button type="submit">Continue</button>
+            <p id="bot-gate-status" aria-live="polite">Checking your browser...</p>
+            <div class="bot-gate-confirm">
+                <label for="bot-gate-check">
+                    <input type="checkbox" id="bot-gate-check" required disabled>
+                    I am not a bot
+                </label>
+                <button type="submit">Continue</button>
+            </div>
         </form>
     </div>
     <script>
@@ -38,13 +60,31 @@
             var form = document.getElementById("bot-gate-form");
             if (!form) return;
             if (document.documentElement.classList.contains("bot-check")) {
-                var box = document.getElementById("bot-gate-check");
-                if (box) box.focus();
+                window.setTimeout(function () {
+                    form.classList.add("is-ready");
+                    var status = document.getElementById("bot-gate-status");
+                    if (status) status.textContent = "Confirm you are not a bot.";
+                    var box = document.getElementById("bot-gate-check");
+                    if (box) {
+                        box.disabled = false;
+                        box.focus();
+                    }
+                }, 3000);
             }
             form.addEventListener("submit", function (event) {
                 event.preventDefault();
-                try { localStorage.setItem("portfolio-human", "1"); } catch (e) {}
+                var box = document.getElementById("bot-gate-check");
+                if (!form.classList.contains("is-ready") || !box || box.disabled || !box.checked) return;
+                try {
+                    sessionStorage.setItem("portfolio-human", "1");
+                    if (sessionStorage.getItem("portfolio-human") !== "1") throw new Error("unread");
+                } catch (e) {
+                    var status = document.getElementById("bot-gate-status");
+                    if (status) status.textContent = "This check could not be saved. Allow site data for this site, then press Continue again.";
+                    return;
+                }
                 document.documentElement.classList.remove("bot-check");
+                if (window.portfolioNext) location.assign(window.portfolioNext);
             });
         }());
     </script>
