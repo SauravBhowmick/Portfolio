@@ -17,7 +17,7 @@
             };
             var next = new URLSearchParams(location.search).get("next");
             window.portfolioNext = next && allowed[next] ? next : "";
-            if (localStorage.getItem("portfolio-human") === "1") {
+            if (sessionStorage.getItem("portfolio-human") === "1") {
                 if (window.portfolioNext) location.replace(window.portfolioNext);
             } else {
                 document.documentElement.classList.add("bot-check");
@@ -40,12 +40,14 @@
     <div id="bot-gate" role="dialog" aria-modal="true" aria-labelledby="bot-gate-title">
         <form id="bot-gate-form">
             <h2 id="bot-gate-title">Before you continue</h2>
-            <p>Confirm you are not a bot.</p>
-            <label for="bot-gate-check">
-                <input type="checkbox" id="bot-gate-check" required>
-                I am not a bot
-            </label>
-            <button type="submit">Continue</button>
+            <p id="bot-gate-status" aria-live="polite">Checking your browser...</p>
+            <div class="bot-gate-confirm">
+                <label for="bot-gate-check">
+                    <input type="checkbox" id="bot-gate-check" required disabled>
+                    I am not a bot
+                </label>
+                <button type="submit">Continue</button>
+            </div>
         </form>
     </div>
     <script>
@@ -53,12 +55,22 @@
             var form = document.getElementById("bot-gate-form");
             if (!form) return;
             if (document.documentElement.classList.contains("bot-check")) {
-                var box = document.getElementById("bot-gate-check");
-                if (box) box.focus();
+                window.setTimeout(function () {
+                    form.classList.add("is-ready");
+                    var status = document.getElementById("bot-gate-status");
+                    if (status) status.textContent = "Confirm you are not a bot.";
+                    var box = document.getElementById("bot-gate-check");
+                    if (box) {
+                        box.disabled = false;
+                        box.focus();
+                    }
+                }, 3000);
             }
             form.addEventListener("submit", function (event) {
                 event.preventDefault();
-                try { localStorage.setItem("portfolio-human", "1"); } catch (e) {}
+                var box = document.getElementById("bot-gate-check");
+                if (!form.classList.contains("is-ready") || !box || box.disabled || !box.checked) return;
+                try { sessionStorage.setItem("portfolio-human", "1"); } catch (e) {}
                 document.documentElement.classList.remove("bot-check");
                 if (window.portfolioNext) location.assign(window.portfolioNext);
             });

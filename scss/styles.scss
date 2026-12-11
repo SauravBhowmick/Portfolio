@@ -1284,6 +1284,14 @@ footer {
         color: $text;
     }
 
+    .bot-gate-confirm {
+        display: none;
+    }
+
+    form.is-ready .bot-gate-confirm {
+        display: block;
+    }
+
     label {
         display: block;
         margin: 0 0 18px;
