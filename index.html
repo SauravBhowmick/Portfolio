@@ -15,8 +15,13 @@
                 "blog.html": 1,
                 "contact.html": 1
             };
-            var next = new URLSearchParams(location.search).get("next");
-            window.portfolioNext = next && allowed[next] ? next : "";
+            var next = new URLSearchParams(location.search).get("next") || "";
+            var hashAt = next.indexOf("#");
+            var file = hashAt === -1 ? next : next.slice(0, hashAt);
+            var fragment = hashAt === -1 ? "" : next.slice(hashAt + 1);
+            var fileAllowed = Object.prototype.hasOwnProperty.call(allowed, file) && allowed[file] === 1;
+            var fragmentOk = file === "blog.html" && /^[A-Za-z0-9_-]+$/.test(fragment);
+            window.portfolioNext = fileAllowed ? file + (fragmentOk ? "#" + fragment : "") : "";
             if (sessionStorage.getItem("portfolio-human") === "1") {
                 if (window.portfolioNext) location.replace(window.portfolioNext);
             } else {
@@ -70,7 +75,14 @@
                 event.preventDefault();
                 var box = document.getElementById("bot-gate-check");
                 if (!form.classList.contains("is-ready") || !box || box.disabled || !box.checked) return;
-                try { sessionStorage.setItem("portfolio-human", "1"); } catch (e) {}
+                try {
+                    sessionStorage.setItem("portfolio-human", "1");
+                    if (sessionStorage.getItem("portfolio-human") !== "1") throw new Error("unread");
+                } catch (e) {
+                    var status = document.getElementById("bot-gate-status");
+                    if (status) status.textContent = "This check could not be saved. Allow site data for this site, then press Continue again.";
+                    return;
+                }
                 document.documentElement.classList.remove("bot-check");
                 if (window.portfolioNext) location.assign(window.portfolioNext);
             });
