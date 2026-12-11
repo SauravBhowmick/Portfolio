@@ -2,6 +2,13 @@
 <html class="no-js" lang="en">
 
 <head>
+    <script>
+        try {
+            if (localStorage.getItem("portfolio-human") !== "1") {
+                document.documentElement.classList.add("bot-check");
+            }
+        } catch (e) {}
+    </script>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +22,32 @@
 </head>
 
 <body>
+    <div id="bot-gate" role="dialog" aria-modal="true" aria-labelledby="bot-gate-title">
+        <form id="bot-gate-form">
+            <h2 id="bot-gate-title">Before you continue</h2>
+            <p>Confirm you are not a bot.</p>
+            <label for="bot-gate-check">
+                <input type="checkbox" id="bot-gate-check" required>
+                I am not a bot
+            </label>
+            <button type="submit">Continue</button>
+        </form>
+    </div>
+    <script>
+        (function () {
+            var form = document.getElementById("bot-gate-form");
+            if (!form) return;
+            if (document.documentElement.classList.contains("bot-check")) {
+                var box = document.getElementById("bot-gate-check");
+                if (box) box.focus();
+            }
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                try { localStorage.setItem("portfolio-human", "1"); } catch (e) {}
+                document.documentElement.classList.remove("bot-check");
+            });
+        }());
+    </script>
     <button type="button" id="mobile-menu-open" class="shadow-large" aria-controls="menu" aria-expanded="false" aria-label="Open menu">
         <i class="fa fa-bars" aria-hidden="true"></i>
     </button>
