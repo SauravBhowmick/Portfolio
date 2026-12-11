@@ -1257,3 +1257,78 @@ footer {
     }
 
 }
+
+#bot-gate {
+    display: none;
+
+    form {
+        width: 100%;
+        max-width: 360px;
+        margin: 0;
+        padding: 28px 24px;
+        background: #fff;
+        border-radius: 4px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        text-align: left;
+    }
+
+    h2 {
+        margin: 0 0 8px;
+        color: $heading;
+        font-size: 1.4em;
+        font-weight: 500;
+    }
+
+    p {
+        margin: 0 0 16px;
+        color: $text;
+    }
+
+    label {
+        display: block;
+        margin: 0 0 18px;
+        color: $heading;
+        font-weight: 400;
+        cursor: pointer;
+    }
+
+    input {
+        margin-right: 8px;
+    }
+
+    button {
+        border: 0;
+        border-radius: 4px;
+        padding: 10px 18px;
+        background: $base-color;
+        color: #fff;
+        font-family: inherit;
+        font-size: 1em;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            background: $base-color-hover;
+        }
+    }
+}
+
+html.bot-check {
+    #bot-gate {
+        display: flex;
+        position: fixed;
+        z-index: 10000;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: $background-alt;
+    }
+
+    body {
+        overflow: hidden;
+    }
+}
