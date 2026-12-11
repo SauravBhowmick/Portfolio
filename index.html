@@ -4,7 +4,22 @@
 <head>
     <script>
         try {
-            if (localStorage.getItem("portfolio-human") !== "1") {
+            var allowed = {
+                "experience.html": 1,
+                "education.html": 1,
+                "publications.html": 1,
+                "projects.html": 1,
+                "skills.html": 1,
+                "awards.html": 1,
+                "volunteer.html": 1,
+                "blog.html": 1,
+                "contact.html": 1
+            };
+            var next = new URLSearchParams(location.search).get("next");
+            window.portfolioNext = next && allowed[next] ? next : "";
+            if (localStorage.getItem("portfolio-human") === "1") {
+                if (window.portfolioNext) location.replace(window.portfolioNext);
+            } else {
                 document.documentElement.classList.add("bot-check");
             }
         } catch (e) {}
@@ -45,6 +60,7 @@
                 event.preventDefault();
                 try { localStorage.setItem("portfolio-human", "1"); } catch (e) {}
                 document.documentElement.classList.remove("bot-check");
+                if (window.portfolioNext) location.assign(window.portfolioNext);
             });
         }());
     </script>
